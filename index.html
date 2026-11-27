@@ -132,7 +132,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
   text-align:center;min-height:360px;
   display:flex;flex-direction:column;justify-content:flex-start;
 }
-#lockScreenA,#lockScreenB,#lockScreenC,#lockScreenD,#lockScreenE{
+#lockScreenA,#lockScreenD,#lockScreenE{
   display:flex;flex-direction:column;flex:1;min-height:280px;
 }
 .lock-icon{font-size:48px;margin-bottom:8px;}
@@ -896,37 +896,61 @@ body.theme-dark .rc-sub{color:var(--text3);}
       <button class="lock-admin-link" onclick="openEntryAdminModal()">관리자 (입장 암호 변경)</button>
     </div>
 
-    <!-- 화면 A: 사용자 선택 -->
+    <!-- 화면 A: 이름 + 암호 (등록·로그인 통합) -->
     <div id="lockScreenA" style="display:none;">
-      <div class="lock-sub">사용자를 선택하세요</div>
-      <div id="userList" style="margin:0 0 10px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
-      <button class="lock-btn" style="background:linear-gradient(135deg,#1B5E20,#2E7D32);margin-top:4px;" onclick="showRegisterScreen()">➕ 새 사용자 등록</button>
+      <div class="lock-sub">이름과 암호를 입력하세요</div>
+
+      <input class="lock-input" type="text" id="loginName" placeholder="이름 (예: 홍길동)"
+        style="-webkit-text-security:none;margin-bottom:8px;" autocomplete="off" maxlength="20"
+        onkeydown="if(event.key==='Enter')document.getElementById('loginPw').focus()">
+      <input class="lock-input" type="password" id="loginPw" placeholder="암호 (4자 이상)"
+        onkeydown="if(event.key==='Enter')doLogin()" autocomplete="off" maxlength="30">
+
+      <button class="lock-btn" id="loginBtn" onclick="doLogin()" style="margin-top:8px;">🔓 입장</button>
       <div class="lock-err" id="lockErrA"></div>
-    </div>
+      <div id="loginHint" style="display:none;font-size:11px;font-weight:600;margin-top:8px;line-height:1.6;"></div>
 
-    <!-- 화면 B: 암호 입력 -->
-    <div id="lockScreenB" style="display:none;">
-      <div class="lock-sub" id="lockSubB">암호를 입력하세요</div>
-      <input class="lock-input" type="password" id="lockInput" placeholder="암호 입력"
-        onkeydown="if(event.key==='Enter')tryUnlock()" autocomplete="off" maxlength="30">
-      <button class="lock-btn" onclick="tryUnlock()">🔓 입장</button>
-      <div class="lock-err" id="lockErr"></div>
-      <button class="lock-admin-link" onclick="showUserList()">← 사용자 목록</button>
-    </div>
+      <!-- 처음 쓰는 이름이면 그대로 새로 시작된다는 안내 -->
+      <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">
+        처음 쓰는 이름이면 그대로 새로 시작되고,<br>전에 쓰던 이름·암호면 서버에서 불러옵니다.
+      </div>
 
-    <!-- 화면 C: 신규 등록 -->
-    <div id="lockScreenC" style="display:none;">
-      <div class="lock-sub">이름과 암호를 설정하세요</div>
-      <div style="font-size:12px;color:transparent;margin:8px 0 14px;line-height:1.6;" aria-hidden="true">&nbsp;<br>&nbsp;</div>
-      <input class="lock-input" type="text" id="regName" placeholder="이름 입력 (예: 홍길동)"
-        style="-webkit-text-security:none;margin-bottom:8px;" autocomplete="off" maxlength="20">
-      <input class="lock-input" type="password" id="regPw" placeholder="암호 입력 (4자 이상)"
-        style="margin-bottom:8px;" autocomplete="new-password" maxlength="30">
-      <input class="lock-input" type="password" id="regPwConfirm" placeholder="암호 재입력"
-        onkeydown="if(event.key==='Enter')tryRegister()" autocomplete="new-password" maxlength="30">
-      <button class="lock-btn" onclick="tryRegister()" style="margin-top:8px;">✅ 등록 후 입장</button>
-      <div class="lock-err" id="lockErrC"></div>
-      <button class="lock-admin-link" onclick="showUserList()">← 사용자 목록</button>
+      <!-- 이 기기에 저장된 사용자 (탭하면 이름 채움) -->
+      <div id="userQuickWrap" style="display:none;margin-top:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:10px;font-weight:700;color:var(--text3);white-space:nowrap;">이 기기에 저장된 사용자</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <div id="userList" style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- 확인 패널 (서버 조회 결과에 따라 표시) -->
+      <div id="lockConfirm" style="display:none;margin-top:14px;border-radius:10px;padding:13px 14px;text-align:left;">
+        <div id="lockConfirmTitle" style="font-size:13px;font-weight:800;margin-bottom:6px;"></div>
+        <div id="lockConfirmBody" style="font-size:11.5px;font-weight:500;line-height:1.7;margin-bottom:11px;"></div>
+        <div style="display:flex;gap:7px;">
+          <button id="lockConfirmOk" style="flex:1;border:none;border-radius:8px;padding:11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;color:#fff;"></button>
+          <button id="lockConfirmCancel" style="flex:1;border:1.5px solid var(--border2);border-radius:8px;padding:11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--bg2);color:var(--text2);"></button>
+        </div>
+      </div>
+
+      <!-- 서버 연결 (로그인 전에도 설정 가능) -->
+      <button class="lock-admin-link" id="lockCloudToggle" onclick="toggleLockCloud()" style="margin-top:14px;">☁️ 서버 연결</button>
+      <div id="lockCloudBox" style="display:none;margin-top:10px;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:13px;text-align:left;">
+        <label for="lockSbUrl" style="display:block;font-size:10.5px;font-weight:700;color:var(--text2);margin-bottom:5px;">Supabase Project URL</label>
+        <input class="lock-input" type="text" id="lockSbUrl" placeholder="https://xxxx.supabase.co"
+          style="-webkit-text-security:none;margin-bottom:9px;font-size:12px;" autocomplete="off">
+        <label for="lockSbKey" style="display:block;font-size:10.5px;font-weight:700;color:var(--text2);margin-bottom:5px;">Anon Key</label>
+        <input class="lock-input" type="password" id="lockSbKey" placeholder="eyJhbGciOiJIUzI1NiIs..."
+          style="margin-bottom:10px;font-size:12px;" autocomplete="off">
+        <div style="display:flex;gap:7px;">
+          <button onclick="lockSbSave()" style="flex:1;background:#3949AB;color:#fff;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">연결 테스트</button>
+          <button onclick="lockSbClear()" style="flex:none;background:var(--bg2);color:var(--text2);border:1.5px solid var(--border2);border-radius:8px;padding:10px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">해제</button>
+        </div>
+        <div id="lockSbMsg" style="font-size:11px;font-weight:700;margin-top:9px;line-height:1.6;"></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.6;">기기마다 한 번만 넣으면 됩니다. 넣지 않아도 이 기기에서 계속 쓸 수 있습니다.</div>
+      </div>
     </div>
 
     <!-- 화면 D: 마이그레이션 -->
@@ -2353,107 +2377,267 @@ function _setAuthUI(show) {
 
 // ── 잠금 화면 전환 헬퍼 ──
 function _showLockScreen(id) {
-  ['lockScreenA','lockScreenB','lockScreenC','lockScreenD','lockScreenE'].forEach(s => {
+  ['lockScreenA','lockScreenD','lockScreenE'].forEach(s => {
     document.getElementById(s).style.display = s === id ? '' : 'none';
   });
   const titleEl = document.getElementById('lockTitle');
   if (titleEl) {
-    titleEl.textContent = (id === 'lockScreenC' || id === 'lockScreenD') ? '사용자 설정' : '초과근무수당 계산기';
+    titleEl.textContent = (id === 'lockScreenD') ? '사용자 설정' : '초과근무수당 계산기';
   }
 }
 
-// ── 화면 A: 사용자 목록 렌더 ──
+// ══════════════════════════════════════════════════════════════════
+//  화면 A — 이름 + 암호 통합 로그인
+//  등록과 로그인을 구분하지 않습니다. user_id = SHA256("이름:암호해시")가
+//  기기와 무관하게 같은 값이므로, 입력만으로 기존 계정인지 판별됩니다.
+//
+//  로컬 / 서버 조합별 동작:
+//    로컬O 서버O → 암호 확인 후 입장 (서버 최신분 안내)
+//    로컬O 서버X → 암호 확인 후 입장 (경고 없음)
+//    로컬X 서버O → 요약 보여주고 확인 → 내려받아 입장
+//    로컬X 서버X → 오타 확인 → 새로 시작
+// ══════════════════════════════════════════════════════════════════
 function showUserList() {
   _showLockScreen('lockScreenA');
   document.getElementById('lockErrA').textContent = '';
+  _hideLockConfirm();
+  _setLoginHint('');
   const users = loadUsers();
-  const ul = document.getElementById('userList');
+  const wrap = document.getElementById('userQuickWrap');
+  const ul   = document.getElementById('userList');
   ul.innerHTML = '';
-  if (users.length === 0) {
-    ul.innerHTML = '<div style="font-size:12px;color:var(--text3);text-align:center;padding:10px 0;">등록된 사용자가 없습니다</div>';
-  } else {
-    users.forEach(u => {
-      const btn = document.createElement('button');
-      btn.style.cssText = 'background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;font-size:13px;font-weight:700;font-family:inherit;color:var(--text);cursor:pointer;text-align:left;transition:all .15s;';
-      btn.textContent = '👤 ' + u.name;
-      btn.onmouseenter = () => btn.style.borderColor = '#5C6BC0';
-      btn.onmouseleave = () => btn.style.borderColor = 'var(--border)';
-      btn.onclick = () => showPasswordScreen(u.name);
-      ul.appendChild(btn);
+  wrap.style.display = users.length ? 'block' : 'none';
+  users.forEach(u => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.cssText = 'background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;font-size:13px;font-weight:700;font-family:inherit;color:var(--text);cursor:pointer;text-align:left;transition:all .15s;';
+    btn.textContent = '👤 ' + u.name;
+    btn.onmouseenter = () => btn.style.borderColor = '#5C6BC0';
+    btn.onmouseleave = () => btn.style.borderColor = 'var(--border)';
+    // 별도 경로가 아니라 이름 칸을 대신 채워줄 뿐입니다.
+    btn.onclick = () => {
+      document.getElementById('loginName').value = u.name;
+      _hideLockConfirm();
+      document.getElementById('lockErrA').textContent = '';
+      document.getElementById('loginPw').focus();
+    };
+    ul.appendChild(btn);
+  });
+  const sb = document.getElementById('lockCloudToggle');
+  if (sb) {
+    const on = !!(localStorage.getItem(SB_URL_KEY) && localStorage.getItem(SB_KEY_KEY));
+    sb.textContent = on ? '☁️ 서버 연결됨 · 설정' : '☁️ 서버 연결';
+  }
+}
+
+function _setLoginHint(text, color) {
+  const el = document.getElementById('loginHint');
+  if (!el) return;
+  if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = 'block';
+  el.style.color = color || 'var(--text3)';
+  el.textContent = text;
+}
+
+function _hideLockConfirm() {
+  const el = document.getElementById('lockConfirm');
+  if (el) el.style.display = 'none';
+}
+
+/** 잠금화면 안에 확인 패널을 띄웁니다. */
+function _showLockConfirm({ title, body, okText, cancelText, warn, onOk, onCancel }) {
+  const box = document.getElementById('lockConfirm');
+  box.style.background   = warn ? 'var(--orange-bg, #FFF3E0)' : 'var(--green-bg, #E8F5E9)';
+  box.style.border       = '1.5px solid ' + (warn ? '#FFB74D' : '#A5D6A7');
+  const c = warn ? '#8F3A00' : '#1B5E20';
+  const t = document.getElementById('lockConfirmTitle'); t.textContent = title; t.style.color = c;
+  const b = document.getElementById('lockConfirmBody');  b.textContent = body;  b.style.color = c;
+  const ok = document.getElementById('lockConfirmOk');
+  ok.textContent = okText; ok.style.background = warn ? '#E65100' : '#1B5E20';
+  ok.onclick = () => { _hideLockConfirm(); onOk && onOk(); };
+  const cancel = document.getElementById('lockConfirmCancel');
+  cancel.textContent = cancelText || '취소';
+  cancel.onclick = () => { _hideLockConfirm(); onCancel && onCancel(); };
+  box.style.display = 'block';
+}
+
+/** 이름+암호해시로 클라우드 user_id를 계산 (로컬 등록 전에도 쓸 수 있음) */
+async function _cloudIdFrom(name, pwHash) {
+  return await sha256(name + ':' + pwHash);
+}
+
+/** 잠금화면에서 쓸 수 있는 서버 설정이 있는지 */
+function _lockSbConfigured() {
+  return !!(localStorage.getItem(SB_URL_KEY) && localStorage.getItem(SB_KEY_KEY));
+}
+
+/**
+ * 로그인 전에 해당 user_id의 서버 데이터를 살펴봅니다.
+ * supabase-js가 막혀도 동작하도록 REST를 직접 부릅니다.
+ * @returns {{months:number,last:string}|null|'error'}
+ */
+async function _sbProbeUser(userId) {
+  const url = (localStorage.getItem(SB_URL_KEY) || '').replace(/\/+$/, '');
+  const key = localStorage.getItem(SB_KEY_KEY) || '';
+  if (!url || !key) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/otp_monthly?user_id=eq.${encodeURIComponent(userId)}&select=year_month,saved_at&order=year_month.desc`, {
+      headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' }, cache: 'no-store'
     });
-  }
+    if (!res.ok) return 'error';
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const last = rows.map(r => r.saved_at).filter(Boolean).sort().pop();
+    return { months: rows.length, last: last ? last.slice(0, 10) : '—' };
+  } catch (e) { return 'error'; }
 }
 
-// ── 화면 B: 암호 입력 ──
-let _selectedUser = '';
-function showPasswordScreen(name) {
-  _selectedUser = name;
-  document.getElementById('lockSubB').textContent = '👤 ' + name + ' — 암호를 입력하세요';
-  document.getElementById('lockInput').value = '';
-  document.getElementById('lockErr').textContent = '';
-  _showLockScreen('lockScreenB');
-  setTimeout(() => document.getElementById('lockInput').focus(), 100);
-}
-
-async function tryUnlock() {
-  const val = document.getElementById('lockInput').value;
-  const err = document.getElementById('lockErr');
-  if (!val) { err.textContent = '암호를 입력하세요.'; return; }
+function _createLocalUser(name, pwHash) {
   const users = loadUsers();
-  const user = users.find(u => u.name === _selectedUser);
-  if (!user) { err.textContent = '사용자를 찾을 수 없습니다.'; return; }
-  if ((await sha256(val)) === user.pwHash) {
-    setCurrentUser(user.name);
-    document.getElementById('lockOverlay').style.display = 'none';
-    _setAuthUI(true);
-    document.getElementById('lockInput').value = '';
-    err.textContent = '';
-    // 데이터 캐시 초기화 (사용자 전환 시 이전 캐시 제거)
-    _cacheY = null;
-    // initProfile()이 selT·selG(팀·계급)를 먼저 복원해야 합니다.
-    // 순서가 반대면 달력·팀비교가 기본값(1팀/소방사)으로 한 번 그려지고,
-    // 월을 다시 고르기 전까지 그대로 남습니다.
-    initProfile();
-    renderCalendar();
-    initStatYearSelect();
-    renderStats();
-  } else {
-    err.textContent = '❌ 암호가 올바르지 않습니다.';
-    document.getElementById('lockInput').value = '';
-    document.getElementById('lockInput').focus();
-  }
+  if (!users.find(u => u.name === name)) { users.push({ name, pwHash }); saveUsers(users); }
 }
 
-// ── 화면 C: 신규 등록 ──
-function showRegisterScreen() {
-  document.getElementById('regName').value = '';
-  document.getElementById('regPw').value = '';
-  document.getElementById('regPwConfirm').value = '';
-  document.getElementById('lockErrC').textContent = '';
-  _showLockScreen('lockScreenC');
-  setTimeout(() => document.getElementById('regName').focus(), 100);
-}
-
-async function tryRegister() {
-  const name = document.getElementById('regName').value.trim();
-  const pw   = document.getElementById('regPw').value;
-  const pwC  = document.getElementById('regPwConfirm').value;
-  const err  = document.getElementById('lockErrC');
-  if (!name)         { err.textContent = '이름을 입력하세요.'; return; }
-  if (pw.length < CONFIG.MIN_PASSWORD_LENGTH) { err.textContent = `암호는 ${CONFIG.MIN_PASSWORD_LENGTH}자 이상이어야 합니다.`; return; }
-  if (pw !== pwC)    { err.textContent = '암호가 일치하지 않습니다.'; return; }
-  const users = loadUsers();
-  if (users.find(u => u.name === name)) { err.textContent = '이미 등록된 이름입니다.'; return; }
-  users.push({ name, pwHash: await sha256(pw) });
-  saveUsers(users);
+function _enterApp(name) {
   setCurrentUser(name);
   document.getElementById('lockOverlay').style.display = 'none';
   _setAuthUI(true);
+  document.getElementById('loginPw').value = '';
+  document.getElementById('lockErrA').textContent = '';
+  _hideLockConfirm();
   _cacheY = null;
   initProfile();   // 팀·계급 복원 후 그려야 기본값으로 한 번 그려지지 않습니다
   renderCalendar();
   initStatYearSelect();
   renderStats();
+}
+
+function _loginBusy(on, text) {
+  const btn = document.getElementById('loginBtn');
+  if (btn) { btn.disabled = on; btn.textContent = on ? (text || '확인 중…') : '🔓 입장'; }
+}
+
+async function doLogin() {
+  const name = document.getElementById('loginName').value.trim();
+  const pw   = document.getElementById('loginPw').value;
+  const err  = document.getElementById('lockErrA');
+  err.textContent = ''; _hideLockConfirm(); _setLoginHint('');
+
+  if (!name) { err.textContent = '이름을 입력하세요.'; return; }
+  if (pw.length < CONFIG.MIN_PASSWORD_LENGTH) {
+    err.textContent = `암호는 ${CONFIG.MIN_PASSWORD_LENGTH}자 이상이어야 합니다.`; return;
+  }
+
+  const pwHash = await sha256(pw);
+  const local  = loadUsers().find(u => u.name === name);
+
+  // ── 로컬에 있는 이름: 저장된 해시로 바로 검증 (오타가 새 계정이 되지 않음) ──
+  if (local) {
+    if (local.pwHash !== pwHash) {
+      err.textContent = '❌ 암호가 올바르지 않습니다.';
+      document.getElementById('loginPw').value = '';
+      document.getElementById('loginPw').focus();
+      return;
+    }
+    _enterApp(name);
+    return;
+  }
+
+  // ── 로컬에 없는 이름 ──
+  if (!_lockSbConfigured()) {
+    // 서버가 없으면 지금까지처럼 바로 새 사용자로 시작
+    _createLocalUser(name, pwHash);
+    _enterApp(name);
+    return;
+  }
+
+  _loginBusy(true, '서버에서 찾는 중…');
+  if (typeof supabase === 'undefined') { try { await _ensureSbLib(); } catch(e) {} }
+  const uid   = await _cloudIdFrom(name, pwHash);
+  const probe = await _sbProbeUser(uid);
+  _loginBusy(false);
+
+  if (probe === 'error') {
+    _setLoginHint('서버에 연결하지 못했습니다. 이 기기에만 저장하고 시작할 수 있습니다.', '#C62828');
+    _showLockConfirm({
+      warn: true,
+      title: '서버 응답 없음',
+      body: '네트워크나 서버 설정을 확인해 주세요. 그대로 진행하면 이 기기에만 저장됩니다.',
+      okText: '이 기기에서 시작', cancelText: '다시 시도',
+      onOk: () => { _createLocalUser(name, pwHash); _enterApp(name); }
+    });
+    return;
+  }
+
+  if (probe) {
+    _showLockConfirm({
+      title: '데이터를 찾았습니다',
+      body: `${name} 님 · 월별 기록 ${probe.months}건 · 마지막 저장 ${probe.last}\n불러와서 시작할까요?`,
+      okText: '불러와서 시작', cancelText: '취소',
+      onOk: async () => {
+        _createLocalUser(name, pwHash);
+        _enterApp(name);
+        try { await sbPullAll(); } catch(e) { console.warn('[SB] 로그인 후 내려받기 실패:', e.message); }
+      }
+    });
+    return;
+  }
+
+  // 서버에도 없음 — 오타가 조용히 빈 계정을 만들지 않도록 확인을 받습니다
+  _showLockConfirm({
+    warn: true,
+    title: '서버에 데이터가 없습니다',
+    body: `'${name}' 로 저장된 기록을 찾지 못했습니다. 이름이나 암호에 오타가 있으면 다른 사람으로 취급되어 빈 상태로 시작됩니다.`,
+    okText: '새로 시작', cancelText: '다시 입력',
+    onOk: () => { _createLocalUser(name, pwHash); _enterApp(name); },
+    onCancel: () => { document.getElementById('loginName').focus(); }
+  });
+}
+
+// ── 잠금화면의 서버 설정 ──
+function toggleLockCloud() {
+  const box = document.getElementById('lockCloudBox');
+  const open = box.style.display !== 'block';
+  box.style.display = open ? 'block' : 'none';
+  if (open) {
+    document.getElementById('lockSbUrl').value = localStorage.getItem(SB_URL_KEY) || '';
+    document.getElementById('lockSbKey').value = localStorage.getItem(SB_KEY_KEY) || '';
+    document.getElementById('lockSbMsg').textContent = '';
+  }
+}
+
+async function lockSbSave() {
+  const url = (document.getElementById('lockSbUrl').value || '').trim();
+  const key = (document.getElementById('lockSbKey').value || '').trim();
+  const msg = document.getElementById('lockSbMsg');
+  const show = (t, c) => { msg.textContent = t; msg.style.color = c; };
+  if (!url || !key) { show('❌ URL과 Anon Key를 모두 입력하세요.', '#C62828'); return; }
+  show('🔄 연결 테스트 중…', 'var(--text3)');
+  try {
+    const res = await fetch(`${url.replace(/\/+$/,'')}/rest/v1/otp_monthly?select=user_id&limit=1`, {
+      headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' }, cache: 'no-store'
+    });
+    if (res.status === 401 || res.status === 403) { show('❌ Anon Key가 올바르지 않습니다.', '#C62828'); return; }
+    if (!res.ok && res.status !== 404) { show(`❌ 연결 실패 (HTTP ${res.status})`, '#C62828'); return; }
+    localStorage.setItem(SB_URL_KEY, url);
+    localStorage.setItem(SB_KEY_KEY, key);
+    show('✅ 연결됐습니다. 이제 이름과 암호로 불러올 수 있습니다.', '#1B5E20');
+    try { await sbInit(); } catch(e) {}
+    const t = document.getElementById('lockCloudToggle');
+    if (t) t.textContent = '☁️ 서버 연결됨 · 설정';
+  } catch (e) {
+    show('❌ 서버에 닿지 못했습니다 (네트워크 확인)', '#C62828');
+  }
+}
+
+function lockSbClear() {
+  if (!confirm('이 기기의 서버 설정을 지울까요?\n저장된 근무 데이터는 그대로 남습니다.')) return;
+  try { localStorage.removeItem(SB_URL_KEY); localStorage.removeItem(SB_KEY_KEY); } catch(e) {}
+  document.getElementById('lockSbUrl').value = '';
+  document.getElementById('lockSbKey').value = '';
+  const msg = document.getElementById('lockSbMsg');
+  msg.textContent = '서버 설정을 지웠습니다.'; msg.style.color = 'var(--text3)';
+  const t = document.getElementById('lockCloudToggle');
+  if (t) t.textContent = '☁️ 서버 연결';
 }
 
 // ── 화면 D: 기존 데이터 마이그레이션 ──
@@ -2507,7 +2691,6 @@ async function doMigrate() {
 function logout() {
   if (!confirm('화면을 잠글까요?')) return;
   clearAuthenticated();
-  _selectedUser = '';
   document.getElementById('lockOverlay').style.display = 'flex';
   _setAuthUI(false);
   const badge = document.getElementById('userBadge');
