@@ -391,6 +391,23 @@ body.theme-dark .ot-list-item.sel-end{background:#25103A;color:#CE93D8;}
 input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#3949AB;}
 
 /* 공동근무 N 박스 */
+/* ── 휴가·교육 1일: 실제 근무한 시간대 선택 ── */
+.jh-q{margin-top:10px;font-size:11px;font-weight:700;color:var(--text3);line-height:1.5;}
+.jh-q b{color:var(--text);}
+.jh-btns{display:flex;gap:8px;margin-top:6px;}
+.jhb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;
+  padding:7px 4px;font-family:inherit;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;}
+.jhb span{font-size:9.5px;font-weight:600;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.jhb.on[data-h="jgun"]{background:#E3F2FD;border-color:#1565C0;color:#0D47A1;}
+.jhb.on[data-h="ygun"]{background:#FFF3E0;border-color:#E65100;color:#8F3A00;}
+.jhb.on span{color:inherit;opacity:.75;}
+.jh-err{margin-top:6px;font-size:11px;font-weight:700;color:#C62828;}
+.jh-off{margin-top:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:8px 11px;font-size:11px;font-weight:600;color:var(--text2);line-height:1.6;}
+body.theme-dark .jhb.on[data-h="jgun"]{background:#0D2A4A;border-color:#64B5F6;color:#90CAF9;}
+body.theme-dark .jhb.on[data-h="ygun"]{background:#3A2000;border-color:#FFB74D;color:#FFCC80;}
+body.theme-dark .jh-err{color:#EF9A9A;}
 .n-box{border-radius:8px;padding:9px 12px;font-size:11px;display:flex;align-items:flex-start;gap:8px;margin-top:8px;line-height:1.5;}
 .n-box.ok{background:#E8F5E9;border:1px solid #A5D6A7;color:#1B5E20;}
 .n-box.no{background:#FFF3E0;border:1px solid #FFCC80;color:#E65100;}
@@ -1517,6 +1534,16 @@ body.theme-dark .rc-sub{color:var(--text3);}
         </label>
       </div>
     </div>
+    <!-- 1일 입력 시 실제 근무한 시간대 선택 / 하루 전체 결근 안내 -->
+    <div id="jHalfRow" style="display:none;">
+      <div class="jh-q">1일 입력 — 이 날 <b>실제 근무한 시간대</b>를 고르세요</div>
+      <div class="jh-btns">
+        <button type="button" class="jhb" data-h="jgun" onclick="setJHalf('jgun')">🔵 주간 근무<span>09–18</span></button>
+        <button type="button" class="jhb" data-h="ygun" onclick="setJHalf('ygun')">🟠 야간 근무<span>18–09</span></button>
+      </div>
+      <div class="jh-err" id="jHalfErr" style="display:none;">근무한 시간대를 선택해야 저장됩니다.</div>
+    </div>
+    <div class="jh-off" id="jOffNote" style="display:none;"></div>
   </div>
 
   <!-- 사고정보 -->
@@ -3636,12 +3663,29 @@ function typeHours(type){
   // 초과근무(jg/jg06/yg)는 K_sum/M_sum/L_sum으로 별도 집계
 }
 
+// ══ 휴가·교육·경조사 반영 후의 실제 근무유형 ══
+// 당번(24h)에 휴가/교육/경조사가 걸린 날은 실제 근무가 달라집니다.
+//   · J≥2            → 24시간 전부 빠짐            → 근무 없음(off)
+//   · J=1 + 경조사    → 하루가 온전히 빠짐          → 근무 없음(off)
+//   · J=1 + 휴가/교육 → 반일만 근무                 → jHalf(주간 jgun / 야간 ygun)
+//       - 휴가: 저장 시 선택 필수
+//       - 교육: 주간이 기본(마지막 날 복귀하면 야간 선택)
+//   · jHalf가 없는 과거 저장분은 기존 동작(당번 유지)을 그대로 둡니다.
+// 반환 J: 근무유형이 jgun/ygun으로 확정된 경우 0 — 그 날은 실제 근무이므로
+//         calcN의 '휴가 입력일' 미부여 규칙을 적용하지 않습니다.
+function effWork(info){
+  const J=info.J||0;
+  if(info.type!=='dang' || J<=0) return {type:info.type, J:J};
+  if(J>=2) return {type:'off', J:J};
+  if(!info.jType) return {type:'off', J:J};              // 경조사 1일 = 하루 통째
+  if(info.jHalf==='jgun'||info.jHalf==='ygun') return {type:info.jHalf, J:0};
+  return {type:info.type, J:J};
+}
+
 function getAdjacentType(y,m,d,offset){
   let date=new Date(y,m-1,d+offset);
   const info=getDay(date.getFullYear(),date.getMonth()+1,date.getDate());
-  // 24시간 휴가(J=2+vac)는 실제 근무 없음 → off로 처리
-  if(info.type==='dang' && info.J===2 && info.jType==='vac') return 'off';
-  return info.type;
+  return effWork(info).type;
 }
 
 // ══ 달력 렌더링 (버그 수정: hn에 y 파라미터 전달) ══
@@ -3671,8 +3715,7 @@ function renderCalendar(){
   function _getAdjTypeFast(d,offset){
     const date=new Date(y,m-1,d+offset);
     const info=_getDayFast(date.getFullYear(),date.getMonth()+1,date.getDate());
-    if(info.type==='dang' && info.J===2 && info.jType==='vac') return 'off';
-    return info.type;
+    return effWork(info).type;
   }
 
   for(let i=0;i<first;i++){const e=document.createElement('div');e.style.minHeight='72px';g.appendChild(e);}
@@ -3684,15 +3727,15 @@ function renderCalendar(){
     const isCustom=isCustomHol(date);
     const isT=date.toDateString()===today.toDateString();
     const info=_dayArr[d];
-    // 24시간 휴가(J=2+vac)는 실제 근무 없음 → 통계/공동근무 계산 시 off로 처리
-    const effType=(info.type==='dang' && info.J===2 && info.jType==='vac')?'off':info.type;
+    const _ew=effWork(info);
+    const effType=_ew.type;
     const edited=hasEdit(y,m,d);
     const prevType=_getAdjTypeFast(d,-1);
     const nextType=_getAdjTypeFast(d,1);
     const prev2Type=_getAdjTypeFast(d,-2);
     const prevDate0=new Date(y,m-1,d-1);
     const prevJg06=_getDayFast(prevDate0.getFullYear(),prevDate0.getMonth()+1,prevDate0.getDate()).jg06||0;
-    const nRes=calcN(effType,info.acc||{},info.trip,info.K||0,info.jg06||0,info.L||0,prevType,nextType,info.J||0,prev2Type,prevJg06,info.otStart||'');
+    const nRes=calcN(effType,info.acc||{},info.trip,info.K||0,info.jg06||0,info.L||0,prevType,nextType,_ew.J,prev2Type,prevJg06,info.otStart||'');
 
     const cell=document.createElement('div');
     let cls='cal-cell';
@@ -3734,7 +3777,9 @@ function renderCalendar(){
     if(info.trip){const b=document.createElement('div');b.className='cbadge cb-trip';b.textContent='출장';cell.appendChild(b);}
     if(info.J>0){
       const jClass=info.jType==='edu'?'cb-edu':info.jType==='vac'?'cb-vac':'cb-sacc';
-      const jLabel=info.jType==='edu'?'교육':info.jType==='vac'?'휴'+info.J+'일':'사'+info.J+'일';
+      // 1일(반일 근무)이면 실제 근무한 시간대를 배지에 함께 표시
+      const jSfx=(effType==='jgun')?'·주':(effType==='ygun'&&info.J===1)?'·야':'';
+      const jLabel=(info.jType==='edu'?'교육':info.jType==='vac'?'휴'+info.J+'일':'사'+info.J+'일')+jSfx;
       const b=document.createElement('div');b.className='cbadge '+jClass;b.textContent=jLabel;cell.appendChild(b);
     }
     g.appendChild(cell);
@@ -3818,6 +3863,7 @@ function _doApplyPattern(y, m, startDay, order, overwrite, keepJ){
       L:patType==='off'?existing.L||0:0,
       J:keepJ?(existing.J||0):0,
       jType:keepJ?(existing.jType||''):'',
+      jHalf:keepJ?(existing.jHalf||''):'',
       acc:keepJ?(existing.acc||{B:0,C:0,D:0,E:0,F:0,G1:0,G2:0,H:0,I:0}):{B:0,C:0,D:0,E:0,F:0,G1:0,G2:0,H:0,I:0},
       trip:keepJ?(existing.trip||false):false,
       lunch:keepJ?(existing.lunch||false):false,
@@ -3870,6 +3916,7 @@ function openModal(y,m,d){
   document.getElementById('mJ').value=(info.J||0)>0?info.J:'';
   document.getElementById('mJEdu').checked=(info.jType==='edu');
   document.getElementById('mJVac').checked=(info.jType==='vac');
+  _jHalf=(info.jHalf==='jgun'||info.jHalf==='ygun')?info.jHalf:'';
   document.getElementById('mTrip').checked=info.trip||false;
   document.getElementById('lunchRow').style.display=info.trip?'block':'none';
   document.getElementById('mLunch').checked=info.lunch||false;
@@ -3911,7 +3958,49 @@ function openModal(y,m,d){
   document.getElementById('mbg').classList.add('open');
 }
 
+// ── 휴가·교육 1일: 실제 근무한 시간대(jHalf) ──
+let _jHalf = '';
+function setJHalf(h){
+  _jHalf = h;
+  document.getElementById('jHalfErr').style.display='none';
+  _paintJHalf();
+  updateNPreview();
+}
+function _paintJHalf(){
+  document.querySelectorAll('.jhb').forEach(b=>{
+    b.classList.toggle('on', b.dataset.h===_jHalf);
+  });
+}
+// 모달의 J 입력 상태에 맞춰 선택 UI / 안내문을 갱신합니다.
+function syncJHalfRow(){
+  const J=+document.getElementById('mJ').value||0;
+  const jType=document.getElementById('mJEdu').checked?'edu'
+             :document.getElementById('mJVac').checked?'vac':'';
+  const dang=(eType==='dang');
+  const half=dang && J===1 && (jType==='vac'||jType==='edu');
+  const off =dang && J>0 && !half;   // J≥2 또는 경조사 1일 → 하루 전체 결근
+
+  const row=document.getElementById('jHalfRow');
+  const note=document.getElementById('jOffNote');
+  row.style.display = half?'block':'none';
+  note.style.display= off ?'block':'none';
+
+  if(!half){
+    _jHalf='';
+    document.getElementById('jHalfErr').style.display='none';
+  } else if(jType==='edu' && !_jHalf){
+    _jHalf='jgun';   // 교육은 주간이 기본 (마지막 날 복귀 시 야간으로 변경)
+  }
+  if(off){
+    note.textContent = (J>=2)
+      ? `🛌 ${J}일 입력 — 24시간 전부 빠집니다. 근무 없음(비번과 동일)으로 계산됩니다.`
+      : '🛌 경조사 1일 — 하루가 온전히 빠집니다. 근무 없음(비번과 동일)으로 계산됩니다.';
+  }
+  _paintJHalf();
+}
+
 function updateNPreview(){
+  syncJHalfRow();
   const acc = _buildAccFromEntries();
   const K=+document.getElementById('mK').value||0;
   const jg06=+document.getElementById('mjg06').value||0;
@@ -3923,7 +4012,11 @@ function updateNPreview(){
   const prev2Type=getAdjacentType(eY,eM,eD,-2);
   const prevDateN=new Date(eY,eM-1,eD-1);
   const prevJg06N=getDay(prevDateN.getFullYear(),prevDateN.getMonth()+1,prevDateN.getDate()).jg06||0;
-  const res=calcN(eType,acc,trip,K,jg06,L,prevType,nextType,J,prev2Type,prevJg06N,document.getElementById('mOtStart').value||'');
+  // 미리보기도 휴가 반영 후의 실제 근무유형으로 판단합니다.
+  const _jT=document.getElementById('mJEdu').checked?'edu'
+           :document.getElementById('mJVac').checked?'vac':'';
+  const _ew=effWork({type:eType,J,jType:_jT,jHalf:_jHalf});
+  const res=calcN(_ew.type,acc,trip,K,jg06,L,prevType,nextType,_ew.J,prev2Type,prevJg06N,document.getElementById('mOtStart').value||'');
   const box=document.getElementById('nBox');
   const manual=document.getElementById('mNManual')?.checked&&document.getElementById('mTrip')?.checked;
   if(manual&&!res.granted){
@@ -4349,6 +4442,15 @@ function saveDay(){
   const L=Math.min(CONFIG.MAX_NIGHT_OT_HOURS,Math.max(0,+document.getElementById('mL').value||0));
   const J=+document.getElementById('mJ').value||0;
   const jType=document.getElementById('mJEdu').checked?'edu':document.getElementById('mJVac').checked?'vac':'';
+  // 휴가·교육 1일은 반일만 근무 → 실제 근무한 시간대를 반드시 지정
+  const needHalf=(eType==='dang'&&J===1&&(jType==='vac'||jType==='edu'));
+  const jHalf=needHalf?_jHalf:'';
+  if(needHalf&&!jHalf){
+    const e=document.getElementById('jHalfErr');
+    e.style.display='block';
+    document.getElementById('jHalfRow').scrollIntoView({block:'center',behavior:'smooth'});
+    return;
+  }
   const trip=document.getElementById('mTrip').checked;
   const lunch=trip&&document.getElementById('mLunch').checked;
   const nManual=trip&&document.getElementById('mNManual').checked;
@@ -4383,14 +4485,14 @@ function saveDay(){
       const pY=prevDate.getFullYear(),pM=prevDate.getMonth()+1,pD=prevDate.getDate();
       const prevInfo=getDay(pY,pM,pD);
       setDay(pY,pM,pD,Object.assign({},prevInfo,{jg06:(prevInfo.jg06||0)+jg06}));
-      setDay(eY,eM,eD,{type:eType,K:0,jg06:0,L:0,J,jType,trip,lunch,nManual,acc,otStart:ss});
+      setDay(eY,eM,eD,{type:eType,K:0,jg06:0,L:0,J,jType,jHalf,trip,lunch,nManual,acc,otStart:ss});
       closeModal();renderCalendar();
       return;
     }
   }
 
   const otStartVal = document.getElementById('mOtStart').value || '';
-  setDay(eY,eM,eD,{type:eType,K,jg06,L,J,jType,trip,lunch,nManual,acc,otStart:otStartVal});
+  setDay(eY,eM,eD,{type:eType,K,jg06,L,J,jType,jHalf,trip,lunch,nManual,acc,otStart:otStartVal});
   closeModal();renderCalendar();
 }
 
@@ -4442,9 +4544,7 @@ function _calcPay(y, m, grade, useBase, teamOverride){
     const ny=nd.getFullYear(),nm=nd.getMonth()+1,ndd=nd.getDate();
     if(useBase) return isBaseDuty(nd,team)?'dang':'off';
     const adj=getDay(ny,nm,ndd);
-    // 24시간 휴가(J=2+vac)는 off로 처리
-    if(adj.type==='dang' && adj.J===2 && adj.jType==='vac') return 'off';
-    return adj.type;
+    return effWork(adj).type;
   }
 
   for(let d=1;d<=days;d++){
@@ -4452,8 +4552,8 @@ function _calcPay(y, m, grade, useBase, teamOverride){
     const nw=isNW(date,y);
     if(!nw)wdCount++;
     const info=infoOf(d);
-    // 24시간 휴가(J=2+vac)는 실제 근무 없음 → off로 처리
-    const effType=(info.type==='dang' && info.J===2 && info.jType==='vac')?'off':info.type;
+    const _ew=effWork(info);
+    const effType=_ew.type;
     A+=typeHours(effType);
     if(info.trip&&info.lunch){A-=CONFIG.LUNCH_DEDUCT_HOURS;lunchDeduct++;}
     if(effType==='dang')dangCnt++;
@@ -4474,7 +4574,7 @@ function _calcPay(y, m, grade, useBase, teamOverride){
       const prevDateC=new Date(y,m-1,d-1);
       prevJg06C=getDay(prevDateC.getFullYear(),prevDateC.getMonth()+1,prevDateC.getDate()).jg06||0;
     }
-    const nRes=calcN(effType,info.acc||EMPTY_ACC,info.trip,info.K||0,info.jg06||0,info.L||0,prev,next,info.J||0,prev2,prevJg06C,info.otStart||'');
+    const nRes=calcN(effType,info.acc||EMPTY_ACC,info.trip,info.K||0,info.jg06||0,info.L||0,prev,next,_ew.J,prev2,prevJg06C,info.otStart||'');
     if(nRes.granted||(info.trip&&info.nManual))N_min+=CONFIG.JOINT_DUTY_MINUTES;
     if(info.acc){
       sB+=info.acc.B||0;sC+=info.acc.C||0;sD+=info.acc.D||0;
