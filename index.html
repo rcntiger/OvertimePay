@@ -471,13 +471,14 @@ body.theme-dark .st-ret span{color:#FFCC80;}
 .jh-q{margin-top:10px;font-size:11px;font-weight:700;color:var(--text3);line-height:1.5;}
 .jh-q b{color:var(--text);}
 .jh-btns{display:flex;gap:8px;margin-top:6px;}
-.jhb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
+.jhb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
   background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;
-  padding:7px 4px;font-family:inherit;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;}
-.jhb span{font-size:9.5px;font-weight:600;color:var(--text3);font-family:'JetBrains Mono',monospace;}
-.jhb.on[data-h="jgun"]{background:#E3F2FD;border-color:#1565C0;color:#0D47A1;}
-.jhb.on[data-h="ygun"]{background:#FFF3E0;border-color:#E65100;color:#8F3A00;}
-.jhb.on span{color:inherit;opacity:.75;}
+  padding:8px 4px;font-family:inherit;cursor:pointer;}
+.jhb em{font-size:12.5px;font-weight:800;font-style:normal;color:var(--text2);}
+.jhb span{font-size:9.5px;font-weight:700;color:var(--text3);}
+.jhb.on{background:#3949AB;border-color:#3949AB;}
+.jhb.on em{color:#fff;}
+.jhb.on span{color:#C5CAE9;}
 .jh-err{margin-top:6px;font-size:11px;font-weight:700;color:#C62828;}
 .jh-off{margin-top:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
   padding:8px 11px;font-size:11px;font-weight:600;color:var(--text2);line-height:1.6;}
@@ -1628,12 +1629,12 @@ body.theme-dark .rc-sub{color:var(--text3);}
     </div>
     <!-- 1일 입력 시 실제 근무한 시간대 선택 / 하루 전체 결근 안내 -->
     <div id="jHalfRow" style="display:none;">
-      <div class="jh-q">1일 입력 — 이 날 <b>실제 근무한 시간대</b>를 고르세요</div>
+      <div class="jh-q" id="jHalfQ"></div>
       <div class="jh-btns">
-        <button type="button" class="jhb" data-h="jgun" onclick="setJHalf('jgun')">🔵 주간 근무<span>09–18</span></button>
-        <button type="button" class="jhb" data-h="ygun" onclick="setJHalf('ygun')">🟠 야간 근무<span>18–09</span></button>
+        <button type="button" class="jhb" id="jhbA" onclick="setJHalf(this.dataset.h)"><em></em><span></span></button>
+        <button type="button" class="jhb" id="jhbB" onclick="setJHalf(this.dataset.h)"><em></em><span></span></button>
       </div>
-      <div class="jh-err" id="jHalfErr" style="display:none;">근무한 시간대를 선택해야 저장됩니다.</div>
+      <div class="jh-err" id="jHalfErr" style="display:none;">하나를 선택해야 저장됩니다.</div>
     </div>
     <div class="jh-off" id="jOffNote" style="display:none;"></div>
   </div>
@@ -1671,6 +1672,12 @@ body.theme-dark .rc-sub{color:var(--text3);}
       <button type="button" id="stStartBtn" onclick="repickStRange()"></button>
       <span>–</span>
       <button type="button" id="stEndBtn" onclick="repickStRange()"></button>
+    </div>
+
+    <!-- 반일 연가 (하루짜리 당번일에만) -->
+    <div id="stHalfRow" style="display:none;">
+      <div class="st-lbl">연가 단위</div>
+      <div class="st-kinds" id="stHalfBtns" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
     </div>
 
     <label class="st-ret" id="stRetRow" style="display:none;">
@@ -3905,6 +3912,10 @@ function stEffectOn(st, date, team, byungMap){
     if(!k.offDays) return null;
     return {J:k.offDays, jType:k.jType, jHalf:''};
   }
+  // 반일 연가 — 주간 연가는 주간에 쉬고 야간만 근무, 야간 연가는 그 반대
+  if(st.kind==='yeon' && (st.half==='day'||st.half==='night')){
+    return {J:1, jType:'vac', jHalf:(st.half==='day')?'ygun':'jgun'};
+  }
   let days=k.dutyDays;
   if(st.kind==='byung') days=(byungMap&&byungMap[_ds(date)])||1;
   if(k.dutyWork==='none') return {J:days, jType:k.jType, jHalf:'none'};
@@ -3967,6 +3978,7 @@ let _stColMissing=false;   // Supabase otp_settings에 statuses 컬럼이 없는
 let _stPick=null;    // {start, end} — 기간 선택 중
 let _stEdit=null;    // 수정 중인 근무상황 (null이면 신규)
 let _stKind='yeon';
+let _stHalf='';      // 연가 단위: '' 종일 / 'day' 주간 연가 / 'night' 야간 연가
 
 const _STC={yeon:['#E8F5E9','#1B5E20'],byung:['#FFEBEE','#B71C1C'],gyeongjo:['#F3E5F5','#4A148C'],
             gong:['#E3F2FD','#0D47A1'],edu:['#E3F2FD','#0D47A1']};
@@ -4052,6 +4064,7 @@ function openStSheet(st,start,end){
   document.getElementById('stSheetSub').textContent=`${_stFmt(s)} – ${_stFmt(e)} · ${_stDayCount(s,e)}일`;
   document.getElementById('stStartBtn').textContent=_stFmt(s);
   document.getElementById('stEndBtn').textContent=_stFmt(e);
+  _stHalf=(st&&(st.half==='day'||st.half==='night'))?st.half:'';
   document.getElementById('stReturnNight').checked=!!(st&&st.returnNight);
   document.getElementById('stDelBtn').style.display=st?'block':'none';
   document.getElementById('stSaveBtn').textContent=st?'수정':'등록';
@@ -4075,6 +4088,30 @@ function _stRenderKinds(){
     box.appendChild(b);
   });
 }
+// 연가 단위 — 종일 / 주간 연가 / 야간 연가
+// 주간 연가는 주간에 쉬고 야간만 근무하므로, 결과를 함께 적어 혼동을 막습니다.
+const _ST_HALF=[
+  {v:'',      t:'종일',      s:'2일 · 근무 없음'},
+  {v:'day',   t:'주간 연가', s:'1일 · 야간 근무'},
+  {v:'night', t:'야간 연가', s:'1일 · 주간 근무'}
+];
+function _stRenderHalf(){
+  const box=document.getElementById('stHalfBtns');
+  box.innerHTML='';
+  _ST_HALF.forEach(o=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='st-kind'+(o.v===_stHalf?' on':'');
+    b.style.height='auto'; b.style.padding='8px 4px'; b.style.lineHeight='1.35';
+    const em=document.createElement('div'); em.style.fontSize='12.5px'; em.style.fontWeight='800';
+    em.textContent=o.t;
+    const sp=document.createElement('div'); sp.style.fontSize='9.5px'; sp.style.fontWeight='700';
+    sp.style.opacity='.72'; sp.textContent=o.s;
+    b.appendChild(em); b.appendChild(sp);
+    b.addEventListener('click',()=>{ _stHalf=o.v; renderStPreview(); });
+    box.appendChild(b);
+  });
+}
+
 // 등록 전에 "내 근무표에 이렇게 적용됩니다" 를 그 자리에서 보여 줍니다.
 function renderStPreview(){
   const sh=document.getElementById('stSheet');
@@ -4082,7 +4119,15 @@ function renderStPreview(){
   const k=ST_KINDS[_stKind];
   const team=+document.getElementById('selT').value;
   // 미리보기는 저장 전이므로, 지금 목록에 이 항목을 끼워 넣은 상태로 환산합니다.
-  const draft={id:_stEdit?_stEdit.id:-1,kind:_stKind,start:s,end:e,
+  // 반일 연가는 당번 하루짜리일 때만 고를 수 있습니다
+  const team0=team;
+  const oneDuty=(s===e)&&isBaseDuty(_dsParse(s),team0);
+  const canHalf=(_stKind==='yeon')&&oneDuty;
+  if(!canHalf) _stHalf='';
+  document.getElementById('stHalfRow').style.display=canHalf?'block':'none';
+  if(canHalf) _stRenderHalf();
+
+  const draft={id:_stEdit?_stEdit.id:-1,kind:_stKind,start:s,end:e,half:_stHalf,
     returnNight:document.getElementById('stReturnNight').checked};
   const list=loadStatuses().filter(x=>!_stEdit||x.id!==_stEdit.id).concat([draft]);
 
@@ -4147,7 +4192,7 @@ function saveStatus(){
   const s=sh.dataset.start, e=sh.dataset.end;
   if(!s||!e){ _stShowErr('기간이 비어 있습니다.'); return; }
   const list=loadStatuses();
-  const rec={id:_stEdit?_stEdit.id:Date.now(), kind:_stKind, start:s, end:e,
+  const rec={id:_stEdit?_stEdit.id:Date.now(), kind:_stKind, start:s, end:e, half:_stHalf,
     returnNight:document.getElementById('stReturnNight').checked};
   const i=_stEdit?list.findIndex(x=>x.id===_stEdit.id):-1;
   if(i>=0) list[i]=rec; else list.push(rec);
@@ -4199,7 +4244,10 @@ function renderStList(){
     const chip=document.createElement('div'); chip.className='st-chip';
     const col=_STC[st.kind]||['#EEE','#333'];
     chip.style.background=col[0]; chip.style.color=col[1];
-    const cb=document.createElement('b'); cb.textContent=k.label;
+    const cb=document.createElement('b');
+    cb.textContent=(st.kind==='yeon'&&st.half==='day')?'주간연가'
+                  :(st.kind==='yeon'&&st.half==='night')?'야간연가':k.label;
+    if(st.half) cb.style.fontSize='9.5px';
     const ci=document.createElement('i');
     // 실제 차감 일수를 계산해 보여 줍니다
     const bm=byungDayMap(list,_dsParse(st.start).getFullYear(),team);
@@ -4532,7 +4580,28 @@ function setJHalf(h){
 }
 function _paintJHalf(){
   document.querySelectorAll('.jhb').forEach(b=>{
-    b.classList.toggle('on', b.dataset.h===_jHalf);
+    b.classList.toggle('on', !!b.dataset.h && b.dataset.h===_jHalf);
+  });
+}
+// 같은 "주간"이 종류에 따라 반대 결과가 되므로, 종류의 용어와 결과를 함께 적습니다.
+//   연가 — 주간 연가(주간 쉼) → 야간 근무 / 야간 연가(야간 쉼) → 주간 근무
+//   교육 — 주간 교육        → 주간 근무 / 마지막 날 복귀      → 야간 근무
+const _JHALF_UI={
+  vac:{q:'1일 연가 — 어느 시간대에 <b>쉬었는지</b> 고르세요',
+       a:{h:'ygun', t:'주간 연가', s:'야간 근무 18–09'},
+       b:{h:'jgun', t:'야간 연가', s:'주간 근무 09–18'}},
+  edu:{q:'1일 교육 — 이 날 <b>근무한 시간대</b>를 고르세요',
+       a:{h:'jgun', t:'주간 교육', s:'주간 근무 09–18'},
+       b:{h:'ygun', t:'복귀 야간', s:'야간 근무 18–09'}}
+};
+function _jHalfLabels(jType){
+  const ui=_JHALF_UI[jType]||_JHALF_UI.vac;
+  document.getElementById('jHalfQ').innerHTML=ui.q;
+  [['jhbA',ui.a],['jhbB',ui.b]].forEach(([id,o])=>{
+    const el=document.getElementById(id);
+    el.dataset.h=o.h;
+    el.querySelector('em').textContent=o.t;
+    el.querySelector('span').textContent=o.s;
   });
 }
 // 모달의 J 입력 상태에 맞춰 선택 UI / 안내문을 갱신합니다.
@@ -4552,8 +4621,9 @@ function syncJHalfRow(){
   if(!half){
     _jHalf='';
     document.getElementById('jHalfErr').style.display='none';
-  } else if(jType==='edu' && !_jHalf){
-    _jHalf='jgun';   // 교육은 주간이 기본 (마지막 날 복귀 시 야간으로 변경)
+  } else {
+    _jHalfLabels(jType);
+    if(jType==='edu' && !_jHalf) _jHalf='jgun';   // 교육은 주간 교육이 기본
   }
   if(off){
     note.textContent = (J>=2)
