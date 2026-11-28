@@ -4034,6 +4034,14 @@ function onJTypeChange(which){
   } else if(which==='vac'&&document.getElementById('mJVac').checked){
     document.getElementById('mJEdu').checked=false;
   }
+  // 당번일에 종류를 고르면 일수를 기본값으로 채워 줍니다.
+  //  · 연가(휴가): 당번 근무 전체가 빠지므로 기본 2일
+  //  · 교육      : 하루가 주간근무로 바뀌는 것과 같으므로 기본 1일 + 주간
+  const jEl=document.getElementById('mJ');
+  if(eType==='dang' && !(+jEl.value>0)){
+    if(document.getElementById('mJVac').checked){ jEl.value=2; }
+    else if(document.getElementById('mJEdu').checked){ jEl.value=1; _jHalf='jgun'; }
+  }
   updateNPreview();
 }
 
