@@ -391,6 +391,82 @@ body.theme-dark .ot-list-item.sel-end{background:#25103A;color:#CE93D8;}
 input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#3949AB;}
 
 /* 공동근무 N 박스 */
+/* ══ 근무상황 ══════════════════════════════════════════ */
+.st-bar{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.st-open{display:flex;align-items:center;gap:6px;flex:none;height:36px;padding:0 12px;
+  background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:#3949AB;cursor:pointer;}
+.st-open:hover{border-color:#9FA8DA;}
+.st-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;
+  padding:0 4px;background:#3949AB;color:#fff;border-radius:9px;font-size:10px;font-weight:800;}
+.st-hint{flex:1;min-width:0;font-size:10.5px;font-weight:500;color:var(--text3);line-height:1.45;}
+body.mode-mobile .st-hint{display:none;}
+.st-banner{display:flex;align-items:center;gap:10px;margin-bottom:9px;
+  background:#3949AB;border-radius:11px;padding:10px 12px;}
+.st-bn-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.st-bn-txt b{font-size:12.5px;font-weight:800;color:#fff;}
+.st-bn-txt span{font-size:10.5px;font-weight:500;color:#C5CAE9;}
+.st-bn-cancel{flex:none;height:30px;padding:0 11px;background:rgba(255,255,255,0.18);border:none;
+  border-radius:8px;font-family:inherit;font-size:11.5px;font-weight:700;color:#fff;cursor:pointer;}
+/* 기간 선택 중 달력 표시 */
+.cal-cell.st-in{background:#E8EBF8 !important;}
+.cal-cell.st-edge{background:#3949AB !important;}
+.cal-cell.st-edge .cal-d,.cal-cell.st-edge .cbadge{color:#fff !important;}
+body.theme-dark .cal-cell.st-in{background:#1E2340 !important;}
+/* 바텀시트 */
+#stSheet,#stListModal{position:fixed;inset:0;z-index:10050;background:rgba(20,20,26,0.5);display:none;
+  align-items:flex-end;justify-content:center;}
+#stSheet.open,#stListModal.open{display:flex;}
+.st-sheet{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;background:var(--bg2);
+  border-radius:20px 20px 0 0;padding:10px 16px 18px;box-sizing:border-box;}
+@media (min-width:560px){#stSheet,#stListModal{align-items:center;}.st-sheet{border-radius:18px;max-height:88vh;}}
+.st-grip{width:38px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 14px;}
+.st-h1{margin:0 0 3px;font-size:17px;font-weight:900;color:var(--text);}
+.st-h2{margin:0 0 15px;font-size:12.5px;font-weight:600;color:var(--text3);}
+.st-lbl{font-size:11.5px;font-weight:800;color:var(--text2);margin-bottom:7px;}
+.st-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:16px;}
+.st-kind{height:46px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);
+  font-family:inherit;font-size:13.5px;font-weight:700;color:var(--text2);cursor:pointer;padding:0;}
+.st-kind.on{background:#3949AB;border-color:#3949AB;color:#fff;}
+.st-range{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.st-range button{flex:1;min-width:0;height:44px;background:var(--bg3);border:1.5px solid var(--border);
+  border-radius:10px;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--text);cursor:pointer;}
+.st-range span{font-size:13px;font-weight:700;color:var(--text3);}
+.st-prev{background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.st-prev-hd{padding:9px 13px;background:#EEF1FB;border-bottom:1px solid #DCE0F2;
+  font-size:11.5px;font-weight:800;color:#283593;}
+body.theme-dark .st-prev-hd{background:#1E2340;border-bottom-color:#2A3050;color:#9FA8DA;}
+.st-prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;
+  border-bottom:1px solid var(--border);font-size:12px;}
+.st-prow:last-child{border-bottom:none;}
+.st-prow .l{font-weight:700;color:var(--text2);}
+.st-prow.duty .l{font-weight:800;color:var(--text);}
+.st-prow .r{font-weight:800;white-space:nowrap;}
+.st-prev-more{padding:8px 13px;font-size:11px;font-weight:600;color:var(--text3);background:var(--bg2);}
+.st-ret{display:flex;align-items:center;gap:9px;background:#FFF8E1;border:1.5px solid #FFE082;
+  border-radius:10px;padding:10px 12px;margin-bottom:14px;cursor:pointer;}
+body.theme-dark .st-ret{background:#2A2000;border-color:#7A5A00;}
+.st-ret span{flex:1;min-width:0;font-size:11.5px;font-weight:700;color:#6B4E00;line-height:1.5;}
+body.theme-dark .st-ret span{color:#FFCC80;}
+.st-btn{display:block;width:100%;box-sizing:border-box;text-align:center;background:#3949AB;color:#fff;
+  border:none;border-radius:11px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+.st-btn.sub{background:var(--bg);color:var(--text2);border:1.5px solid var(--border);
+  padding:12px;font-size:13px;margin-top:8px;}
+.st-btn.del{background:var(--bg);color:#C62828;border:1.5px solid #EF9A9A;padding:12px;font-size:13px;margin-top:8px;}
+.st-err{margin-bottom:12px;font-size:11.5px;font-weight:700;color:#C62828;}
+/* 목록 */
+.st-row{display:flex;align-items:center;gap:11px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:11px;padding:11px 12px;}
+.st-chip{flex:none;width:48px;height:48px;border-radius:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;}
+.st-chip b{font-size:11.5px;font-weight:900;}
+.st-chip i{font-size:9px;font-weight:700;font-style:normal;opacity:.8;}
+.st-row-main{flex:1;min-width:0;}
+.st-row-d{font-size:13.5px;font-weight:800;color:var(--text);}
+.st-row-s{font-size:10.5px;font-weight:600;color:var(--text3);margin-top:3px;line-height:1.4;}
+.st-row-edit{flex:none;width:34px;height:34px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+.st-empty{padding:26px 10px;text-align:center;font-size:12px;font-weight:600;color:var(--text3);line-height:1.7;}
 /* ── 휴가·교육 1일: 실제 근무한 시간대 선택 ── */
 .jh-q{margin-top:10px;font-size:11px;font-weight:700;color:var(--text3);line-height:1.5;}
 .jh-q b{color:var(--text);}
@@ -1336,6 +1412,22 @@ body.theme-dark .rc-sub{color:var(--text3);}
     <select id="selT" style="display:none;"><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select>
     <select id="selG" style="display:none;"><option value="소방령">소방령</option><option value="소방경">소방경</option><option value="소방위">소방위</option><option value="소방장">소방장</option><option value="소방교">소방교</option><option value="소방사" selected>소방사</option></select>
   </div>
+  <!-- 근무상황 바 / 기간 선택 모드 배너 -->
+  <div class="st-bar" id="stBar">
+    <button type="button" class="st-open" onclick="openStList()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></svg>
+      근무상황
+      <span class="st-count" id="stCount" style="display:none;">0</span>
+    </button>
+    <span class="st-hint">연가·병가·공가·교육·경조사를 기간으로 등록하면 일수는 자동 계산됩니다</span>
+  </div>
+  <div class="st-banner" id="stBanner" style="display:none;">
+    <div class="st-bn-txt">
+      <b id="stBnTitle">시작일을 누르세요</b>
+      <span id="stBnSub">달력에서 날짜를 선택합니다</span>
+    </div>
+    <button type="button" class="st-bn-cancel" onclick="cancelStPick()">취소</button>
+  </div>
   <div class="cal-wrap"><div class="cal" id="cal"></div></div>
   <div class="legend">
     <span class="cbadge cb-dang">당</span>
@@ -1562,6 +1654,49 @@ body.theme-dark .rc-sub{color:var(--text3);}
 
   <button class="msave" onclick="saveDay()">✓ 저장</button>
 </div>
+</div>
+
+<!-- ══ 근무상황 등록·수정 바텀시트 ══ -->
+<div id="stSheet" onclick="if(event.target===this)closeStSheet()">
+  <div class="st-sheet">
+    <div class="st-grip"></div>
+    <h2 class="st-h1" id="stSheetTitle">근무상황 등록</h2>
+    <p class="st-h2" id="stSheetSub"></p>
+
+    <div class="st-lbl">종류</div>
+    <div class="st-kinds" id="stKinds"></div>
+
+    <div class="st-lbl">기간</div>
+    <div class="st-range">
+      <button type="button" id="stStartBtn" onclick="repickStRange()"></button>
+      <span>–</span>
+      <button type="button" id="stEndBtn" onclick="repickStRange()"></button>
+    </div>
+
+    <label class="st-ret" id="stRetRow" style="display:none;">
+      <input type="checkbox" id="stReturnNight" onchange="renderStPreview()" style="accent-color:#8F6400;width:15px;height:15px;">
+      <span id="stRetTxt">마지막 날 복귀하여 야간근무</span>
+    </label>
+
+    <div class="st-prev" id="stPrev"></div>
+    <div class="st-err" id="stErr" style="display:none;"></div>
+
+    <button type="button" class="st-btn" id="stSaveBtn" onclick="saveStatus()">등록</button>
+    <button type="button" class="st-btn del" id="stDelBtn" style="display:none;" onclick="deleteStatus()">삭제</button>
+    <button type="button" class="st-btn sub" onclick="closeStSheet()">닫기</button>
+  </div>
+</div>
+
+<!-- ══ 근무상황 목록 ══ -->
+<div id="stListModal" onclick="if(event.target===this)closeStList()">
+  <div class="st-sheet">
+    <div class="st-grip"></div>
+    <h2 class="st-h1">근무상황</h2>
+    <p class="st-h2" id="stListSub"></p>
+    <div id="stList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+    <button type="button" class="st-btn" onclick="startStPick()">＋ 근무상황 추가</button>
+    <button type="button" class="st-btn sub" onclick="closeStList()">닫기</button>
+  </div>
 </div>
 
 <script>
@@ -2114,9 +2249,11 @@ async function sbPullAll() {
       if (settings.profile)      _safeStorageSet(getProfileKey(),     JSON.stringify(settings.profile));
       if (settings.stat_results) _safeStorageSet(getStatKey(),        JSON.stringify(settings.stat_results));
       if (settings.custom_hols)  { customHols = settings.custom_hols; _saveCustomHols(); }
+      if (Array.isArray(settings.statuses)) saveStatuses(settings.statuses);
     }
     renderRateTable(); initProfile();
     renderCalendar(); initStatYearSelect(); renderStats();
+    refreshStBar();
     _sbShowMsg(`✅ 다운로드 완료 (${(monthly||[]).length}개월)`, '#1B5E20');
     _sbHeaderBadge('ok');
   } catch(e) { _sbShowMsg('❌ 다운로드 실패: ' + e.message, '#C62828'); _sbHeaderBadge('err'); }
@@ -2146,14 +2283,23 @@ async function sbPushAll() {
       const { error } = await _sbClient.from('otp_monthly').upsert(rows, { onConflict: 'user_id,year_month' });
       if (error) throw error;
     }
-    const { error: se } = await _sbClient.from('otp_settings').upsert({
+    const _settingsRow = {
       user_id: userId,
       rates:        _safeStorageGet('otp_r5_'+(getCurrentUser()||'')),
       profile:      _safeStorageGet(getProfileKey()),
       stat_results: _safeStorageGet(getStatKey()),
       custom_hols:  _safeStorageGet(CUSTOM_HOL_KEY) || [],
+      statuses:     loadStatuses(),
       updated_at:   new Date().toISOString()
-    }, { onConflict: 'user_id' });
+    };
+    let { error: se } = await _sbClient.from('otp_settings').upsert(_settingsRow, { onConflict: 'user_id' });
+    // statuses 컬럼이 아직 없는 DB에서는 그 항목만 빼고 다시 올립니다.
+    // (근무상황은 로컬에 남아 있으므로 계산에는 영향이 없습니다)
+    if (se && /statuses|column|schema/i.test(se.message||'')) {
+      delete _settingsRow.statuses;
+      _stColMissing = true;
+      ({ error: se } = await _sbClient.from('otp_settings').upsert(_settingsRow, { onConflict: 'user_id' }));
+    }
     if (se) throw se;
     _sbShowMsg(`✅ 업로드 완료 (${rows.length}개월)`, '#1B5E20');
     _sbHeaderBadge('ok');
@@ -3676,6 +3822,7 @@ function typeHours(type){
 function effWork(info){
   const J=info.J||0;
   if(info.type!=='dang' || J<=0) return {type:info.type, J:J};
+  if(info.jHalf==='none') return {type:'off', J:J};   // 근무상황이 '근무 없음'으로 확정한 날
   if(J>=2) return {type:'off', J:J};
   if(!info.jType) return {type:'off', J:J};              // 경조사 1일 = 하루 통째
   if(info.jHalf==='jgun'||info.jHalf==='ygun') return {type:info.jHalf, J:0};
@@ -3686,6 +3833,421 @@ function getAdjacentType(y,m,d,offset){
   let date=new Date(y,m-1,d+offset);
   const info=getDay(date.getFullYear(),date.getMonth()+1,date.getDate());
   return effWork(info).type;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  근무상황 (연가·병가·공가·교육·경조사)
+// ══════════════════════════════════════════════════════════════════
+// 실제 소방 복무관리처럼 "기간 + 종류"로 등록하고, 일수 환산은 앱이 합니다.
+// 3조1교대(당비비)에서 종류마다 일수를 세는 단위가 다릅니다.
+//
+//   연가    당번일 1일당 2일 차감 · 그날 근무 없음      / 비번일 0일
+//   병가    연 누계 30일까지 당번 2일, 31일부터 1일      / 비번일 0일
+//           · 그날 근무 없음
+//   경조사  당번일 1일 차감 · 그날 근무 없음             / 비번일 0일
+//   공가    날짜마다 1일 차감 · 당번일은 주간근무로 전환  / 비번일도 1일
+//   교육    공가와 같음 · 마지막 날 복귀하면 그날만 야간근무
+//
+// 등록하면 해당 날짜의 J·jType·jHalf를 계산해 날짜 레코드에 채웁니다.
+// 수당 계산 로직은 그대로 두고 입력 단계만 바꾸는 구조입니다.
+const ST_KINDS={
+  yeon:    {label:'연가',   jType:'vac', dutyDays:2, offDays:0, dutyWork:'none'},
+  byung:   {label:'병가',   jType:'vac', dutyDays:2, offDays:0, dutyWork:'none', cumulLimit:30},
+  gyeongjo:{label:'경조사', jType:'',    dutyDays:1, offDays:0, dutyWork:'none'},
+  gong:    {label:'공가',   jType:'edu', dutyDays:1, offDays:1, dutyWork:'day'},
+  edu:     {label:'교육',   jType:'edu', dutyDays:1, offDays:1, dutyWork:'day'}
+};
+
+function _stKey(){ return 'otp_status_'+(getCurrentUser()||''); }
+function loadStatuses(){
+  const raw=_safeStorageGet(_stKey());
+  return Array.isArray(raw)?raw:[];
+}
+function saveStatuses(list){ return _safeStorageSet(_stKey(), JSON.stringify(list)); }
+
+// 'YYYY-MM-DD' ↔ Date
+function _ds(date){ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+function _dsParse(s){ const [y,m,d]=String(s).split('-').map(Number); return new Date(y,m-1,d); }
+// 기간에 포함된 날짜를 차례로 돌려줍니다 (최대 400일 — 잘못된 입력 방어)
+function _eachDate(startStr,endStr){
+  const out=[]; let c=_dsParse(startStr); const e=_dsParse(endStr);
+  for(let i=0;i<400 && c<=e;i++){ out.push(new Date(c)); c.setDate(c.getDate()+1); }
+  return out;
+}
+
+// 병가는 연 누계에 따라 당번 1일의 차감 일수가 달라집니다.
+// 그 연도의 병가 당번일을 날짜순으로 훑어 날짜별 차감 일수를 미리 정합니다.
+//   누계 30일 안에서 시작한 당번 → 2일, 그 뒤 → 1일
+function byungDayMap(list, year, team){
+  const dates=[];
+  list.filter(s=>s.kind==='byung').forEach(s=>{
+    _eachDate(s.start,s.end).forEach(dt=>{
+      if(dt.getFullYear()===year && isBaseDuty(dt,team)) dates.push(_ds(dt));
+    });
+  });
+  dates.sort();
+  const out={}; let cum=0;
+  const limit=ST_KINDS.byung.cumulLimit;
+  dates.forEach(ds=>{
+    if(out[ds]!==undefined) return;        // 기간이 겹치면 한 번만
+    const days=(cum<limit)?2:1;
+    out[ds]=days; cum+=days;
+  });
+  return out;
+}
+
+// 근무상황 하나가 특정 날짜에 어떻게 적용되는지 — 날짜 레코드에 넣을 값
+// 반환 null = 그 날짜에는 아무 영향 없음 (연가·병가·경조사의 비번일)
+function stEffectOn(st, date, team, byungMap){
+  const k=ST_KINDS[st.kind]; if(!k) return null;
+  const duty=isBaseDuty(date,team);
+  if(!duty){
+    if(!k.offDays) return null;
+    return {J:k.offDays, jType:k.jType, jHalf:''};
+  }
+  let days=k.dutyDays;
+  if(st.kind==='byung') days=(byungMap&&byungMap[_ds(date)])||1;
+  if(k.dutyWork==='none') return {J:days, jType:k.jType, jHalf:'none'};
+  // 공가·교육: 당번일은 주간근무. 마지막 날 복귀하면 그날만 야간근무
+  const isLast=(_ds(date)===st.end);
+  return {J:days, jType:k.jType, jHalf:(isLast&&st.returnNight)?'ygun':'jgun'};
+}
+
+// 등록된 근무상황을 날짜 레코드에 반영합니다.
+// 같은 연도의 병가 전체를 함께 다시 환산하므로, 누계가 바뀌어도 앞뒤가 맞습니다.
+// 직접 입력한 날(st 표시가 없는 날)은 건드리지 않습니다.
+function applyStatuses(opts){
+  const list=loadStatuses();
+  const team=+document.getElementById('selT').value;
+  const years=new Set();
+  list.forEach(s=>{ years.add(_dsParse(s.start).getFullYear()); years.add(_dsParse(s.end).getFullYear()); });
+  const byungMaps={};
+  years.forEach(y=>{ byungMaps[y]=byungDayMap(list,y,team); });
+
+  // 1단계: 근무상황에서 온 기존 값을 모두 비웁니다 (삭제·기간 변경 대응)
+  // 삭제된 근무상황이 다른 연도에 있을 수 있으므로, 저장된 월 전체를 훑습니다.
+  _stStoredMonths().forEach(({y,m})=>{
+    const data=loadMonthData(y,m); let changed=false;
+    Object.keys(data).forEach(k=>{
+      const rec=data[k];
+      if(rec&&rec.st&&rec.st.id!==undefined){
+        rec.J=0; rec.jType=''; rec.jHalf=''; delete rec.st; changed=true;
+      }
+    });
+    if(changed) _stWriteMonth(y,m,data);
+  });
+
+  // 2단계: 현재 목록을 다시 반영
+  const byMonth={};
+  list.forEach(s=>{
+    _eachDate(s.start,s.end).forEach(dt=>{
+      const eff=stEffectOn(s,dt,team,byungMaps[dt.getFullYear()]);
+      if(!eff) return;
+      const y=dt.getFullYear(), m=dt.getMonth()+1, d=dt.getDate();
+      const mk=y+'|'+m;
+      if(!byMonth[mk]) byMonth[mk]={y,m,data:loadMonthData(y,m)};
+      const data=byMonth[mk].data, key=dkey(y,m,d);
+      const base=data[key]||{type:isBaseDuty(dt,team)?'dang':'off',K:0,jg06:0,L:0,J:0,
+        trip:false,lunch:false,nManual:false,acc:{B:0,C:0,D:0,E:0,F:0,G1:0,G2:0,H:0,I:0}};
+      base.J=eff.J; base.jType=eff.jType; base.jHalf=eff.jHalf;
+      base.st={id:s.id, kind:s.kind};
+      data[key]=base;
+    });
+  });
+  Object.values(byMonth).forEach(({y,m,data})=>_stWriteMonth(y,m,data));
+
+  if(!opts||!opts.quiet){ renderCalendar(); }
+  return list.length;
+}
+
+// ── 근무상황 UI ──────────────────────────────────────────
+// 모바일에서 날짜를 타이핑하지 않도록, 달력을 그대로 입력 수단으로 씁니다.
+// 시작일 탭 → 종료일 탭 → 바텀시트에서 종류 선택.
+let _stColMissing=false;   // Supabase otp_settings에 statuses 컬럼이 없는 경우
+let _stPick=null;    // {start, end} — 기간 선택 중
+let _stEdit=null;    // 수정 중인 근무상황 (null이면 신규)
+let _stKind='yeon';
+
+const _STC={yeon:['#E8F5E9','#1B5E20'],byung:['#FFEBEE','#B71C1C'],gyeongjo:['#F3E5F5','#4A148C'],
+            gong:['#E3F2FD','#0D47A1'],edu:['#E3F2FD','#0D47A1']};
+
+function _stFmt(ds){
+  const dt=_dsParse(ds);
+  return `${dt.getMonth()+1}/${dt.getDate()} ${'일월화수목금토'[dt.getDay()]}`;
+}
+function _stDayCount(a,b){ return _eachDate(a,b).length; }
+
+function refreshStBar(){
+  const n=loadStatuses().length;
+  const c=document.getElementById('stCount');
+  if(!c) return;
+  c.textContent=n; c.style.display=n?'inline-flex':'none';
+}
+
+// ── 기간 선택 모드 ──
+function startStPick(){
+  closeStList();
+  _stPick={start:null,end:null};
+  _stEdit=null;
+  document.getElementById('stBanner').style.display='flex';
+  document.getElementById('stBar').style.display='none';
+  _stBanner('시작일을 누르세요','달력에서 날짜를 선택합니다');
+  _stPaintPick();
+}
+function cancelStPick(){
+  _stPick=null;
+  document.getElementById('stBanner').style.display='none';
+  document.getElementById('stBar').style.display='flex';
+  _stPaintPick();
+}
+function _stBanner(t,s){
+  document.getElementById('stBnTitle').textContent=t;
+  document.getElementById('stBnSub').textContent=s;
+}
+// 달력 셀에 선택 범위를 칠합니다 (renderCalendar 끝에서도 호출)
+function _stPaintPick(){
+  document.querySelectorAll('#cal .cal-cell').forEach(c=>c.classList.remove('st-in','st-edge'));
+  if(!_stPick||!_stPick.start) return;
+  const g=document.getElementById('cal');
+  const y=+g.dataset.y, m=+g.dataset.m;
+  const s=_stPick.start, e=_stPick.end||_stPick.start;
+  const lo=s<e?s:e, hi=s<e?e:s;
+  document.querySelectorAll('#cal .cal-cell').forEach(c=>{
+    const d=+c.dataset.d; if(!d) return;
+    const ds=_ds(new Date(y,m-1,d));
+    if(ds===lo||ds===hi) c.classList.add('st-edge');
+    else if(ds>lo&&ds<hi) c.classList.add('st-in');
+  });
+}
+// 기간 선택 중 달력 탭 처리 — true를 돌려주면 날짜 모달을 열지 않습니다
+function _stHandleCalTap(y,m,d){
+  if(!_stPick) return false;
+  const ds=_ds(new Date(y,m-1,d));
+  if(!_stPick.start){
+    _stPick.start=ds; _stPick.end=null;
+    _stBanner('종료일을 누르세요','하루만 쓸 때는 같은 날을 다시 누르세요');
+  } else {
+    _stPick.end=ds;
+    if(_stPick.end<_stPick.start){ const t=_stPick.start; _stPick.start=_stPick.end; _stPick.end=t; }
+    _stPaintPick();
+    openStSheet(null,_stPick.start,_stPick.end);
+    return true;
+  }
+  _stPaintPick();
+  return true;
+}
+function repickStRange(){
+  closeStSheet();
+  startStPick();
+}
+
+// ── 바텀시트 ──
+function openStSheet(st,start,end){
+  _stEdit=st||null;
+  _stKind=st?st.kind:'yeon';
+  const s=st?st.start:start, e=st?st.end:end;
+  document.getElementById('stSheet').dataset.start=s;
+  document.getElementById('stSheet').dataset.end=e;
+  document.getElementById('stSheetTitle').textContent=st?'근무상황 수정':'근무상황 등록';
+  document.getElementById('stSheetSub').textContent=`${_stFmt(s)} – ${_stFmt(e)} · ${_stDayCount(s,e)}일`;
+  document.getElementById('stStartBtn').textContent=_stFmt(s);
+  document.getElementById('stEndBtn').textContent=_stFmt(e);
+  document.getElementById('stReturnNight').checked=!!(st&&st.returnNight);
+  document.getElementById('stDelBtn').style.display=st?'block':'none';
+  document.getElementById('stSaveBtn').textContent=st?'수정':'등록';
+  document.getElementById('stErr').style.display='none';
+  _stRenderKinds();
+  renderStPreview();
+  document.getElementById('stSheet').classList.add('open');
+}
+function closeStSheet(){
+  document.getElementById('stSheet').classList.remove('open');
+  if(_stPick){ cancelStPick(); }
+}
+function _stRenderKinds(){
+  const box=document.getElementById('stKinds');
+  box.innerHTML='';
+  Object.keys(ST_KINDS).forEach(k=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='st-kind'+(k===_stKind?' on':'');
+    b.textContent=ST_KINDS[k].label;
+    b.addEventListener('click',()=>{ _stKind=k; _stRenderKinds(); renderStPreview(); });
+    box.appendChild(b);
+  });
+}
+// 등록 전에 "내 근무표에 이렇게 적용됩니다" 를 그 자리에서 보여 줍니다.
+function renderStPreview(){
+  const sh=document.getElementById('stSheet');
+  const s=sh.dataset.start, e=sh.dataset.end;
+  const k=ST_KINDS[_stKind];
+  const team=+document.getElementById('selT').value;
+  // 미리보기는 저장 전이므로, 지금 목록에 이 항목을 끼워 넣은 상태로 환산합니다.
+  const draft={id:_stEdit?_stEdit.id:-1,kind:_stKind,start:s,end:e,
+    returnNight:document.getElementById('stReturnNight').checked};
+  const list=loadStatuses().filter(x=>!_stEdit||x.id!==_stEdit.id).concat([draft]);
+
+  document.getElementById('stRetRow').style.display=(k.dutyWork==='day')?'flex':'none';
+
+  const box=document.getElementById('stPrev');
+  box.innerHTML='';
+  const hd=document.createElement('div');
+  hd.className='st-prev-hd'; hd.textContent='내 근무표에 이렇게 적용됩니다';
+  box.appendChild(hd);
+
+  const dates=_eachDate(s,e);
+  let total=0, shown=0;
+  dates.forEach(dt=>{
+    const bm=byungDayMap(list,dt.getFullYear(),team);
+    const eff=stEffectOn(draft,dt,team,bm);
+    const duty=isBaseDuty(dt,team);
+    if(eff) total+=eff.J;
+    if(shown>=6) return;
+    shown++;
+    const row=document.createElement('div');
+    row.className='st-prow'+(duty?' duty':'');
+    const l=document.createElement('span'); l.className='l';
+    l.textContent=`${_stFmt(_ds(dt))} · ${duty?'당번':'비번'}`;
+    const r=document.createElement('span'); r.className='r';
+    if(!eff){ r.textContent='변동 없음'; r.style.color='var(--text3)'; }
+    else {
+      const w=(eff.jHalf==='none')?'근무 없음':(eff.jHalf==='jgun')?'주간근무':(eff.jHalf==='ygun')?'야간근무':'그대로';
+      r.textContent=`${eff.J}일 · ${w}`;
+      r.style.color=(eff.jHalf==='none')?'#1B5E20':(eff.jHalf==='ygun')?'#8F3A00':'#0D47A1';
+    }
+    row.appendChild(l); row.appendChild(r);
+    box.appendChild(row);
+  });
+  if(dates.length>6){
+    const more=document.createElement('div');
+    more.className='st-prev-more';
+    more.textContent=`… 외 ${dates.length-6}일`;
+    box.appendChild(more);
+  }
+  const sum=document.createElement('div');
+  sum.className='st-prow'; sum.style.background='var(--bg2)';
+  const sl=document.createElement('span'); sl.className='l'; sl.textContent='차감 합계';
+  const sr=document.createElement('span'); sr.className='r'; sr.style.color='#3949AB';
+  sr.textContent=`${total}일`;
+  sum.appendChild(sl); sum.appendChild(sr);
+  box.appendChild(sum);
+
+  // 병가는 누계에 따라 환산이 달라지므로 현재 누계를 함께 보여 줍니다
+  if(_stKind==='byung'){
+    const yr=_dsParse(s).getFullYear();
+    const bm=byungDayMap(list,yr,team);
+    const cum=Object.values(bm).reduce((a,v)=>a+v,0);
+    const n=document.createElement('div');
+    n.className='st-prev-more';
+    n.textContent=`${yr}년 병가 누계 ${cum}일 — 30일까지는 당번 2일, 31일부터 1일로 계산됩니다.`;
+    box.appendChild(n);
+  }
+}
+function saveStatus(){
+  const sh=document.getElementById('stSheet');
+  const s=sh.dataset.start, e=sh.dataset.end;
+  if(!s||!e){ _stShowErr('기간이 비어 있습니다.'); return; }
+  const list=loadStatuses();
+  const rec={id:_stEdit?_stEdit.id:Date.now(), kind:_stKind, start:s, end:e,
+    returnNight:document.getElementById('stReturnNight').checked};
+  const i=_stEdit?list.findIndex(x=>x.id===_stEdit.id):-1;
+  if(i>=0) list[i]=rec; else list.push(rec);
+  if(!saveStatuses(list)){ _stShowErr('저장 공간이 부족해 등록하지 못했습니다.'); return; }
+  applyStatuses();
+  refreshStBar();
+  closeStSheet();
+  if(window._lastCalc) calculate();
+  openStList();
+}
+function deleteStatus(){
+  if(!_stEdit) return;
+  if(!confirm('이 근무상황을 삭제할까요? 해당 기간의 자동 입력값이 지워집니다.')) return;
+  saveStatuses(loadStatuses().filter(x=>x.id!==_stEdit.id));
+  applyStatuses();
+  refreshStBar();
+  closeStSheet();
+  if(window._lastCalc) calculate();
+  openStList();
+}
+function _stShowErr(msg){
+  const e=document.getElementById('stErr');
+  e.textContent=msg; e.style.display='block';
+}
+
+// ── 목록 ──
+function openStList(){
+  renderStList();
+  document.getElementById('stListModal').classList.add('open');
+}
+function closeStList(){ document.getElementById('stListModal').classList.remove('open'); }
+function renderStList(){
+  const list=loadStatuses().slice().sort((a,b)=>a.start.localeCompare(b.start));
+  const team=+document.getElementById('selT').value;
+  document.getElementById('stListSub').textContent=list.length?`${list.length}건 등록됨`:'';
+  const box=document.getElementById('stList');
+  box.innerHTML='';
+  if(!list.length){
+    const e=document.createElement('div');
+    e.className='st-empty';
+    e.textContent='등록된 근무상황이 없습니다.\n아래 버튼으로 기간을 선택해 추가하세요.';
+    e.style.whiteSpace='pre-line';
+    box.appendChild(e);
+    return;
+  }
+  list.forEach(st=>{
+    const k=ST_KINDS[st.kind]; if(!k) return;
+    const row=document.createElement('div'); row.className='st-row';
+    const chip=document.createElement('div'); chip.className='st-chip';
+    const col=_STC[st.kind]||['#EEE','#333'];
+    chip.style.background=col[0]; chip.style.color=col[1];
+    const cb=document.createElement('b'); cb.textContent=k.label;
+    const ci=document.createElement('i');
+    // 실제 차감 일수를 계산해 보여 줍니다
+    const bm=byungDayMap(list,_dsParse(st.start).getFullYear(),team);
+    let days=0, notes=[];
+    _eachDate(st.start,st.end).forEach(dt=>{
+      const eff=stEffectOn(st,dt,team,bm);
+      if(!eff) return;
+      days+=eff.J;
+      if(isBaseDuty(dt,team)){
+        const w=(eff.jHalf==='none')?'근무 없음':(eff.jHalf==='ygun')?'야간근무':'주간근무';
+        notes.push(`${dt.getMonth()+1}/${dt.getDate()} → ${w}`);
+      }
+    });
+    ci.textContent=days+'일';
+    chip.appendChild(cb); chip.appendChild(ci);
+    const main=document.createElement('div'); main.className='st-row-main';
+    const dd=document.createElement('div'); dd.className='st-row-d';
+    dd.textContent=(st.start===st.end)?_stFmt(st.start):`${_stFmt(st.start)} – ${_stFmt(st.end)}`;
+    const ss=document.createElement('div'); ss.className='st-row-s';
+    ss.textContent=notes.length?('당번 '+notes.slice(0,3).join(', ')+(notes.length>3?` 외 ${notes.length-3}건`:'')):'걸린 당번 없음';
+    main.appendChild(dd); main.appendChild(ss);
+    const ed=document.createElement('button');
+    ed.type='button'; ed.className='st-row-edit';
+    ed.setAttribute('aria-label',`${k.label} ${st.start} 수정`);
+    ed.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    ed.addEventListener('click',()=>{ closeStList(); openStSheet(st); });
+    row.appendChild(chip); row.appendChild(main); row.appendChild(ed);
+    box.appendChild(row);
+  });
+}
+
+// 이 사용자의 저장된 월 목록 (otp_data_<이름>_YYYY_MM)
+function _stStoredMonths(){
+  const u=getCurrentUser(); if(!u) return [];
+  const prefix=`otp_data_${u}_`, out=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(!k||!k.startsWith(prefix)) continue;
+    const mt=k.slice(prefix.length).match(/^(\d{4})_(\d{2})$/);
+    if(mt) out.push({y:+mt[1], m:+mt[2]});
+  }
+  return out;
+}
+
+// 월 데이터를 직접 쓸 때는 현재 캐시와 어긋나지 않게 맞춰 줍니다.
+function _stWriteMonth(y,m,data){
+  saveMonthData(y,m,data);
+  if(_cacheY===y&&_cacheM===m) _dayCache=data;
 }
 
 // ══ 달력 렌더링 (버그 수정: hn에 y 파라미터 전달) ══
@@ -3786,6 +4348,8 @@ function renderCalendar(){
   }
   // updateStats 루프 제거됨 (renderCalendar에서 통합 처리)
   renderTeamCompare();
+  _stPaintPick();   // 기간 선택 중이면 다시 칠합니다
+  refreshStBar();
   // 결과 카드가 떠 있는 동안에는 금액을 항상 최신으로 유지합니다.
   // (이게 없으면 날짜를 고쳐도 계산 전 금액이 그대로 남아 틀린 값을 맞는 값으로 착각하게 됩니다)
   // calculate()는 renderCalendar()를 호출하지 않으므로 재귀 걱정은 없습니다.
@@ -5554,6 +6118,9 @@ async function doExport(){
   }
   // 사용자 지정 공휴일 항상 포함
   if(customHols.length > 0) payload.customHols = customHols;
+  // 근무상황(연가·병가·공가·교육·경조사) 항상 포함
+  const _stAll = loadStatuses();
+  if(_stAll.length > 0) payload.statuses = _stAll;
   // 클라우드 UUID 포함 — 새 기기 복원 시 동일 user_id로 Supabase 접근 가능
   const _cu = getCurrentUser();
   const _uid = await getCloudUserId();
@@ -5829,6 +6396,11 @@ async function confirmDoImport(){
       _saveCustomHols();
       renderHolList();
     }
+    if(Array.isArray(data.statuses)){
+      if(!saveStatuses(data.statuses)) throw new Error('근무상황 데이터 저장에 실패했습니다.');
+      applyStatuses({quiet:true});
+      refreshStBar();
+    }
     // 클라우드 UUID 복원 — 현재 로그인 사용자와 이름이 일치할 때만 복구
     if(data.cloud_uid && data.cloud_uid.name && data.cloud_uid.uid){
       const curUser = getCurrentUser();
@@ -5901,7 +6473,10 @@ document.getElementById('cal').addEventListener('click', e => {
   const y = +g.dataset.y;
   const m = +g.dataset.m;
   const d = +cell.dataset.d;
-  if (d) openModal(y, m, d);
+  if (!d) return;
+  // 근무상황 기간 선택 중이면 날짜 모달 대신 범위 선택으로 동작합니다
+  if (_stHandleCalTap(y, m, d)) return;
+  openModal(y, m, d);
 });
 
 // ── 파일 선택 / 드래그앤드롭 이벤트 연결 ────────────────────────
